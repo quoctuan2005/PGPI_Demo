@@ -279,7 +279,7 @@ def run_inference(target_user_str):
             EG.add_node(interest, type="interest")
             EG.add_edge(f"user_{node}", interest)
             
-    net = Network(height="600px", width="100%", bgcolor="#ffffff", font_color="#1e293b")
+    net = Network(height="600px", width="100%", bgcolor="#ffffff", font_color="#1e293b", cdn_resources="remote")
     net.toggle_physics(True)
     
     for node in EG.nodes(data=True):
