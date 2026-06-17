@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PGPI Social Inference</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <div class="container">
+        <header class="glass-panel text-center fade-in">
+            <h1 class="gradient-text">PGPI Inference System</h1>
+            <p class="subtitle">Partial Graph Profile Inference on Social Networks</p>
+        </header>
+
+        <div class="main-grid">
+            <!-- Left Column: Controls & Result -->
+            <div class="left-col fade-in delay-1">
+                <div class="glass-panel input-section">
+                    <h2>Target Setup</h2>
+                    <div class="input-group">
+                        <input type="number" id="userId" placeholder="Enter User ID (0-4038)" value="0">
+                        <button id="runBtn" class="btn-primary">
+                            <span id="btnText">Run Inference</span>
+                            <div id="loadingSpinner" class="spinner hidden"></div>
+                        </button>
+                    </div>
+                    <div id="errorMsg" class="error hidden"></div>
+                </div>
+
+                <div class="glass-panel result-section hidden" id="resultCard">
+                    <h2>Inference Result</h2>
+                    <div class="prediction-box">
+                        <div class="pred-label">Predicted Gender</div>
+                        <div class="pred-value gradient-text" id="predGender">Male</div>
+                    </div>
+                    
+                    <div class="metrics">
+                        <div class="metric">
+                            <span class="metric-label">Confidence</span>
+                            <span class="metric-value" id="predConf">85%</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Actual Gender</span>
+                            <span class="metric-value" id="actualGender">Male</span>
+                        </div>
+                    </div>
+
+                    <h3 class="top-users-title">Top Similar Neighbors</h3>
+                    <ul class="user-list" id="topUsersList">
+                        <!-- Populated by JS -->
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Right Column: Graph -->
+            <div class="right-col glass-panel fade-in delay-2">
+                <div class="graph-header">
+                    <h2>Partial Social Graph</h2>
+                    <div class="legend">
+                        <span class="legend-item"><span class="dot target"></span> Target</span>
+                        <span class="legend-item"><span class="dot male"></span> Male</span>
+                        <span class="legend-item"><span class="dot female"></span> Female</span>
+                        <span class="legend-item"><span class="dot interest"></span> Interest</span>
+                    </div>
+                </div>
+                <div class="graph-container">
+                    <iframe id="graphFrame" src="about:blank" frameborder="0"></iframe>
+                    <div id="graphPlaceholder" class="placeholder">
+                        <p>Enter a User ID and run inference to view the network</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Research Dashboard -->
+        <div class="dashboard-section hidden fade-in delay-2" id="researchDashboard" style="margin-top: 2rem;">
+            <h2 style="margin-bottom: 1.5rem; text-align: center;">Academic Research Dashboard</h2>
+            <div class="dashboard-grid">
+                
+                <!-- Card 1: Budget -->
+                <div class="glass-panel dash-card">
+                    <h3>🌐 Crawling Budget</h3>
+                    <p class="dash-desc">Simulating limited API access for Partial Graph Inference.</p>
+                    <div class="dash-content">
+                        <div class="budget-stats">
+                            <div class="b-stat"><span class="b-label">Limit:</span> <span id="bLimit">-</span> nodes</div>
+                            <div class="b-stat"><span class="b-label">Actual:</span> <span id="bActual">-</span> nodes</div>
+                            <div class="b-stat"><span class="b-label">Collected:</span> <span id="bCollected">-</span> nodes</div>
+                        </div>
+                        <div class="progress-wrapper">
+                            <div class="progress-bg">
+                                <div class="progress-fill" id="budgetBar" style="width: 0%;"></div>
+                            </div>
+                            <div class="progress-text">Budget Usage: <strong id="budgetUsageTxt">0%</strong></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Dynamic Weights -->
+                <div class="glass-panel dash-card">
+                    <h3>⚖️ Fact Prioritization</h3>
+                    <p class="dash-desc">Auto-learned discriminative weights for current subgraph.</p>
+                    <div class="dash-content weight-pills" id="weightPills">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Card 3: Iterative Propagation -->
+                <div class="glass-panel dash-card">
+                    <h3>🔄 Label Propagation</h3>
+                    <p class="dash-desc">Iterative convergence of target node probabilities.</p>
+                    <div class="dash-content terminal-box" id="iterationTerminal">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Detail Breakdown Table -->
+        <div class="glass-panel table-section hidden fade-in delay-2" id="tableSection" style="margin-top: 2rem;">
+            <div class="table-header" style="margin-bottom: 1.5rem;">
+                <h3 style="margin-bottom: 0.5rem; font-size: 1.1rem; color: var(--primary);">Full Neighbor Calculation Details</h3>
+                <p style="font-size: 0.85rem; color: var(--text-muted);">Detailed similarity scores for all collected neighbors.</p>
+            </div>
+            <div class="table-responsive" style="overflow-x: auto; max-height: 300px; overflow-y: auto;">
+                <table class="breakdown-table">
+                    <thead>
+                        <tr>
+                            <th>Neighbor ID</th>
+                            <th>Gender (Vote)</th>
+                            <th>Common Friends</th>
+                            <th>Common Interests</th>
+                            <th>Friend Sim <span style="font-size: 0.8rem; color: var(--text-muted);">(30%)</span></th>
+                            <th>Interest Sim <span style="font-size: 0.8rem; color: var(--text-muted);">(70%)</span></th>
+                            <th>Sim Score</th>
+                        </tr>
+                    </thead>
+                    <tbody id="breakdownTableBody">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
