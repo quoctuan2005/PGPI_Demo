@@ -41,16 +41,24 @@ document.addEventListener('DOMContentLoaded', () => {
                 body: JSON.stringify({ user_id: userId })
             });
 
-            const data = await response.json();
-
-            if (!response.ok || data.error) {
-                throw new Error(data.error || 'Failed to run inference');
+            // Check if response is not OK and try to parse JSON error
+            let data;
+            const contentType = response.headers.get("content-type");
+            if (contentType && contentType.indexOf("application/json") !== -1) {
+                data = await response.json();
+                if (!response.ok || (data.error && !data.prediction)) {
+                    throw new Error(data.error || "Unknown server error." + (data.trace ? "\nTrace: " + data.trace : ""));
+                }
+            } else {
+                const text = await response.text();
+                throw new Error("Server returned non-JSON response: " + text.slice(0, 100));
             }
 
             // Update UI
             updateResults(data);
 
         } catch (error) {
+            console.error(error);
             errorMsg.textContent = error.message;
             errorMsg.classList.remove('hidden');
         } finally {

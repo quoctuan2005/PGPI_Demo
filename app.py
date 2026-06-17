@@ -18,8 +18,16 @@ def infer():
     if not data or "user_id" not in data:
         return jsonify({"error": "Missing user_id"}), 400
         
-    result = run_inference(data["user_id"])
-    return jsonify(result)
+    try:
+        result = run_inference(data["user_id"])
+        return jsonify(result)
+    except Exception as e:
+        import traceback
+        return jsonify({
+            "success": False,
+            "error": str(e),
+            "trace": traceback.format_exc()
+        }), 500
 
 if __name__ == "__main__":
     app.run(debug=True, port=5000)
